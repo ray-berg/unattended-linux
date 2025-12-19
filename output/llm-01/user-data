@@ -1,0 +1,122 @@
+#cloud-config
+autoinstall:
+  version: 1
+
+  # ===========================================================================
+  # NOCOS Preseed Generator - Autoinstall Configuration
+  # Hostname: llm-01.ttw.internal
+  # Generated: 2025-12-19T13:01:31-05:00
+  # ===========================================================================
+
+  # ---------------------------------------------------------------------------
+  # Identity & Authentication
+  # ---------------------------------------------------------------------------
+  identity:
+    hostname: llm-01
+    password: "$6$IVzZjvpQ7S/dkaC3$Caci3jTx/fvmTOE0ccdfkNL30jOCgHTM0xzT9MwBJu3lf8JpWg2S1pxiI8A5580K2oMfmIXK58BcfqrIbsqLO1"
+    username: brehberg
+
+  # ---------------------------------------------------------------------------
+  # Locale & Keyboard
+  # ---------------------------------------------------------------------------
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  timezone: America/New_York
+
+  # ---------------------------------------------------------------------------
+  # Network Configuration
+  # ---------------------------------------------------------------------------
+  network:
+    version: 2
+    ethernets:
+      ens3:
+        dhcp4: false
+        addresses:
+          - 10.5.0.25/24
+        routes:
+          - to: default
+            via: 10.5.0.1
+        nameservers:
+          addresses: [10.5.0.93, 10.5.0.94]
+      eth0:
+        dhcp4: false
+        addresses:
+          - 10.5.0.25/24
+        routes:
+          - to: default
+            via: 10.5.0.1
+        nameservers:
+          addresses: [10.5.0.93, 10.5.0.94]
+
+  # ---------------------------------------------------------------------------
+  # Storage Layout
+  # ---------------------------------------------------------------------------
+  storage:
+    layout:
+      name: lvm
+
+  # ---------------------------------------------------------------------------
+  # SSH Server
+  # ---------------------------------------------------------------------------
+  ssh:
+    install-server: true
+    allow-pw: true
+    authorized-keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO5Lbm2eEeEh46rHjkS8tV158H0j15L9jfO/blaGUoDY brehberg@tiftontech.com"
+
+  # ---------------------------------------------------------------------------
+  # Package Installation
+  # ---------------------------------------------------------------------------
+  packages:
+    - openssh-server
+    - ca-certificates
+    - curl
+    - wget
+    - vim
+    - htop
+    - tmux
+    - git
+    - ufw
+    - unattended-upgrades
+    - apt-transport-https
+    - software-properties-common
+    - vim
+    - curl
+    - wget
+    - htop
+    - tmux
+
+  # ---------------------------------------------------------------------------
+  # Post-Installation Commands
+  # ---------------------------------------------------------------------------
+  late-commands:
+    # Configure SSH
+    - curtin in-target -- sed -i 's/#Port 22/Port 22/' /etc/ssh/sshd_config
+    - curtin in-target -- sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin no/' /etc/ssh/sshd_config
+
+    # Configure UFW firewall
+    - curtin in-target -- ufw allow 22/tcp comment 'SSH'
+    - curtin in-target -- ufw --force enable
+
+    # Set timezone
+    - curtin in-target -- timedatectl set-timezone America/New_York
+
+    # Ensure user is in sudo group
+    - curtin in-target -- usermod -aG sudo brehberg
+
+    # Enable automatic security updates
+    - curtin in-target -- systemctl enable unattended-upgrades
+
+    # Enable passwordless sudo for brehberg
+    - curtin in-target -- sh -c 'echo "brehberg ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/brehberg'
+    - curtin in-target -- chmod 440 /etc/sudoers.d/brehberg
+
+  # ---------------------------------------------------------------------------
+  # Finish Installation
+  # ---------------------------------------------------------------------------
+  user-data:
+    disable_root: true
+
+  # Automatically reboot after installation
+  shutdown: reboot
