@@ -1,0 +1,54 @@
+# NOCOS Preseed Generator - Git Ignore
+
+# Don't ignore output directory itself, but be careful with sensitive data
+# Note: Generated configs may contain password hashes - review before committing!
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+*.bak
+
+# Shell history (in case you run the script from here)
+.bash_history
+.zsh_history
+
+# Local environment
+.env
+.env.local
+*.local
+
+# Backup files from editors
+*~
+\#*\#
+.#*
+
+# Archives
+*.tar.gz
+*.zip
+*.7z
+
+# Optional: Uncomment to ignore all generated output
+# This is useful if you want to keep configs private
+# output/
+
+# Optional: Ignore specific sensitive files in output
+# output/*/preseed.cfg
